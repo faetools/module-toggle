@@ -1,0 +1,48 @@
+{{ $bundles := partialCached "css-bundles" . .Lang }}
+
+<!-- Find out if we have a print stylesheet. -->
+{{ $hasPrint := false }}
+{{ range $key, $bundle := $bundles }}
+	{{ $sc := replaceRE "^[^-]*(-|)" "" $key }}
+
+	{{ if or (not $sc) ($.HasShortcode $sc) }}
+		{{ if hasPrefix $key "print" }}
+			{{ $hasPrint = true }}
+		{{ end }}
+	{{ end }}
+{{ end }}
+
+<!-- Connect the stylesheet, separate links for main, tablet, and desktop. -->
+{{ range $bundles }}
+	{{ $medium := index . "medium" }}
+	{{ $sc := index . "sc" }}
+	{{ $urls := index . "urls" }}
+
+	{{ if or (not $sc) ($.HasShortcode $sc) }}
+		{{ $href := (index . "bundle").RelPermalink }}
+
+		{{ if eq $medium "main" }}
+			<link rel="stylesheet"{{ if $hasPrint }} media="screen"{{ end }} href="{{ $href }}">
+		{{ else if eq $medium "tablet" }}
+			{{ $min := $.Site.Params.Style.MinTablet | default "600px" }}
+			<link rel="stylesheet" media="screen and (min-width: {{ $min }})" href="{{ $href }}">
+		{{ else if eq $medium "desktop" }}
+			{{ $min := $.Site.Params.Style.MinDesktop | default "900px" }}
+			<link rel="stylesheet"  media="screen and (min-width: {{ $min }})" href="{{ $href }}">
+		{{ else if eq $medium "print" }}
+			<link rel="stylesheet" media="print" href="{{ $href }}">
+		{{ else }}
+			{{ errorf "unknown medium %q" $medium }}
+		{{ end }}
+
+		<!--
+			Preload URLs to avoid chaining critical requests.
+			https://web.dev/codelab-preload-web-fonts/#preloading-web-fonts
+		-->
+		{{ range $urls }}
+			{{ $url := index . "url" }}
+			{{ $type := index . "type" }}
+			<link rel="preload" href="{{ $url }}" as="{{ $type.MainType }}" type="{{ $type.String }}" crossorigin>
+		{{ end }}
+	{{ end }}
+{{ end }}

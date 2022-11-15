@@ -1,0 +1,32 @@
+{
+  "htmlElements": {
+    "tags": [
+      "a",
+      "article",
+      "details",
+      "div",
+      "h1",
+      "h2",
+      "head",
+      "header",
+      "hr",
+      "html",
+      "li",
+      "link",
+      "meta",
+      "p",
+      "script",
+      "summary",
+      "title",
+      "ul"
+    ],
+    "classes": [
+      "foo",
+      "indented",
+      "title"
+    ],
+    "ids": [
+      "medium-toggle-heading"
+    ]
+  }
+}
