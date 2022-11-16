@@ -1,5 +1,8 @@
 details {
 	&>summary {
+		// visualize that clicking is possible
+		cursor: pointer;
+
 		// display headings as list items
 		// this makes them have the icon
 		&>* {
