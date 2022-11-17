@@ -1,1 +1,0 @@
-details>summary>*{display:list-item}details>summary:has(*){display:inline-block}details details{padding-top:1em}.indented{padding-left:1.5em}
