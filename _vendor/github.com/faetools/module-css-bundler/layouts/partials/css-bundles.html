@@ -198,6 +198,9 @@
 				{{ $url = relURL $url }}
 			{{ else }}
 				{{ $asset = resources.GetRemote $url }}
+				{{ with $asset.Err }}
+					{{ errorf "getting %s: %v" $url . }}
+				{{ end }}
 			{{ end }}
 
 			{{ if $asset }}
