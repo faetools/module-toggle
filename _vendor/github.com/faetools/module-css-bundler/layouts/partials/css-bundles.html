@@ -12,10 +12,11 @@
 	- We don't need to worry about Google Fonts because we are using postcss-font-magician.
 -->
 
-<!-- Initialize a scratches, all media types and the language. -->
+<!-- Initialize scratches, media types, flag. -->
 {{ $collections := newScratch }}
 {{ $configs := newScratch }}
 {{ $media := slice "main" "tablet" "desktop" "print" }}
+{{ $hasTemplates := false }}
 
 <!-- Start with config files -->
 {{ range $ext := slice "css" "scss" "sass" }}
@@ -24,6 +25,7 @@
 
 		<!-- Execute as template so we can load style options. -->
 		{{ $config := . | resources.Concat $path | resources.ExecuteAsTemplate $path site }}
+		{{ $hasTemplates = true }}
 
 		<!-- Save to scratch. -->
 		{{ $configs.Set (print "." $ext) $config }}
@@ -131,9 +133,17 @@
 		{{ $style := . }}
 
 		{{ if eq ".tpl" (path.Ext $path) }}
-			<!-- Execute as template so we can load style options. -->
+			<!--
+				Transform foo.css.tpl into foo-en.css.
+				This ensures the template is execute once per website.
+			-->
 			{{ $path = $path | strings.TrimSuffix ".tpl" }}
+			{{ $ext := path.Ext $path }}
+			{{ $path = printf "%s-%s%s" (strings.TrimSuffix $ext $path) site.Language $ext }}
+
+			<!-- Execute as template so we can load style options. -->
 			{{ $style = $style | resources.ExecuteAsTemplate $path site }}
+			{{ $hasTemplates = true }}
 		{{ end }}
 
 		<!-- Prepend the config related to the file type. -->
@@ -149,7 +159,6 @@
 			Check if conversion was successfull.
 			It's not possible to check $css.ResourceType since it does not change even after applying ToCSS when it goes wrong.
 		-->
-
 		{{ if eq (path.Ext $css.Key) ".css" }}
 			{{ $converted.Add $key $css }}
 		{{ else }}
@@ -163,7 +172,12 @@
 <!-- Bundle all CSS files. -->
 {{ range $key, $files := $converted.Values }}
 	<!-- Construct a short bundle name. -->
-	{{ $bundleName := replaceRE "^(.)[^-]+(.*)$" "$1$2.css" $key }}
+	{{ $bundleNameFormat := "$1$2.css" }}
+	{{ if $hasTemplates }}
+		{{ $bundleNameFormat = printf "$1.%s$2.css" site.Language }}
+	{{ end }}
+
+	{{ $bundleName := replaceRE "^(.)[^-]+(.*)$" $bundleNameFormat $key }}
 	{{ $bundle := . | resources.Concat $bundleName }}
 
 	<!-- Check if we actually have content. -->
@@ -187,19 +201,33 @@
 
 		<!-- Get all URLs contained in the bundle. -->
 		{{ $urls := slice }}
-		{{ range findRE "url\\(([^)]+)\\)" $bundle.Content }}
+		{{ range findRE "url\\(([^')]+)\\)" $bundle.Content }}
 			{{ $url := . |
 				strings.TrimPrefix "url(" |
-				strings.TrimSuffix ")" }}
+				strings.TrimSuffix ")"  }}
+			{{ $assetName := $url |
+				replaceRE `(#|\?).*$` "" |
+				relURL }}
 
-			{{ $asset := resources.Get (relURL $url) }}
+			{{ $asset := resources.Get $assetName }}
 			{{ with $asset }}
+				{{/* Explicitly publish the resource so we can reference it in the css. */}}
 				{{ .Publish }}
 				{{ $url = relURL $url }}
 			{{ else }}
-				{{ $asset = resources.GetRemote $url }}
-				{{ with $asset.Err }}
-					{{ errorf "getting %s: %v" $url . }}
+				{{ $u := urls.Parse $url }}
+				{{ $ext := path.Ext $u.Path }}
+				{{/*
+					We have to exclude certain media types that Hugo does not know
+					until this is resolved: https://github.com/gohugoio/hugo/issues/10286
+				*/}}
+				{{ $blacklist := slice ".eot" ".woff" ".woff2" }}
+
+				{{ if and $u.Host (not (in $blacklist $ext)) }}
+					{{ $asset = resources.GetRemote $url }}
+					{{ with $asset.Err }}
+						{{ errorf "getting %s: %v" $url . }}
+					{{ end }}
 				{{ end }}
 			{{ end }}
 

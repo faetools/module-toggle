@@ -41,8 +41,28 @@
 		-->
 		{{ range $urls }}
 			{{ $url := index . "url" }}
-			{{ $type := index . "type" }}
-			<link rel="preload" href="{{ $url }}" as="{{ $type.MainType }}" type="{{ $type.String }}" crossorigin>
+
+			{{/*
+				We used to preload fonts.
+				However, we would get the following warning even with cache disabled:
+				"The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+
+				That's fair, since it's unlikely the user will download all fonts, especially when their browser caches these resources.
+			*/}}
+			{{ $preload := not (hasPrefix $url "/fonts/") }}
+
+			{{/* Preload images defined in CSS */}}
+			{{ if $preload }}
+				{{ $type := index . "type" }}
+
+				<link
+					rel="preload"
+					href="{{ $url }}"
+					as="{{ $type.MainType }}"
+					{{/* the type might have a '+' in it */}}
+					{{ $type | printf "type=%q" | safeHTMLAttr }}
+					crossorigin>
+			{{ end }}
 		{{ end }}
 	{{ end }}
 {{ end }}
