@@ -201,7 +201,7 @@
 
 		<!-- Get all URLs contained in the bundle. -->
 		{{ $urls := slice }}
-		{{ range findRE "url\\(([^')]+)\\)" $bundle.Content }}
+		{{ range findRE "url\\(([^')]+)\\)" $bundle.Content }}{{ if not (hasPrefix . "url(data:") }}
 			{{ $url := . |
 				strings.TrimPrefix "url(" |
 				strings.TrimSuffix ")"  }}
@@ -236,7 +236,7 @@
 			{{ else }}
 				{{ warnf "could not get URL %q specified in style resource, please correct the link or put the file in the 'assets' folder" $url }}
 			{{ end }}
-		{{ end }}
+		{{ end }}{{ end }}
 
 		{{ $medium := index (split $key "-") 0 }}
 		{{ $sc := replaceRE "^[^-]*(-|)" "" $key }}
