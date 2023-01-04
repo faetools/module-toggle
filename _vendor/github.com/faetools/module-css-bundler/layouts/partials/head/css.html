@@ -12,57 +12,87 @@
 	{{ end }}
 {{ end }}
 
-<!-- Connect the stylesheet, separate links for main, tablet, and desktop. -->
-{{ range $bundles }}
-	{{ $medium := index . "medium" }}
-	{{ $sc := index . "sc" }}
-	{{ $urls := index . "urls" }}
+{{/* Collect shortcodes we have stylesheets for */}}
+{{ $shortcodes := slice }}
+{{ range $bundles }}{{ with index . "sc" }}
+	{{ $shortcodes = $shortcodes | append . }}
+{{ end }}{{ end }}
 
-	{{ if or (not $sc) ($.HasShortcode $sc) }}
-		{{ $href := (index . "bundle").RelPermalink }}
+{{/* Collect bundles for this page */}}
+{{ $pageBundles := newScratch }}
 
-		{{ if eq $medium "main" }}
-			<link rel="stylesheet"{{ if $hasPrint }} media="screen"{{ end }} href="{{ $href }}">
-		{{ else if eq $medium "tablet" }}
-			{{ $min := $.Site.Params.Style.MinTablet | default "600px" }}
-			<link rel="stylesheet" media="screen and (min-width: {{ $min }})" href="{{ $href }}">
-		{{ else if eq $medium "desktop" }}
-			{{ $min := $.Site.Params.Style.MinDesktop | default "900px" }}
-			<link rel="stylesheet"  media="screen and (min-width: {{ $min }})" href="{{ $href }}">
-		{{ else if eq $medium "print" }}
-			<link rel="stylesheet" media="print" href="{{ $href }}">
-		{{ else }}
-			{{ errorf "unknown medium %q" $medium }}
+{{ range $medium := slice "main" "tablet" "desktop" "print" }}
+	{{ with index $bundles $medium }}
+		{{ $pageBundles.Add $medium (slice .) }}
+	{{ end }}
+
+	{{ range $shortcodes }}{{ if $.HasShortcode . }}
+		{{ with index $bundles (printf "%s-%s" $medium .) }}
+			{{ $pageBundles.Add $medium (slice .) }}
 		{{ end }}
+	{{ end }}{{ end }}
+{{ end }}
 
-		<!--
-			Preload URLs to avoid chaining critical requests.
-			https://web.dev/codelab-preload-web-fonts/#preloading-web-fonts
-		-->
-		{{ range $urls }}
-			{{ $url := index . "url" }}
+{{/*
+	Connect the stylesheet, separate links for main, tablet, and desktop.
+	We must load them in order: main, table, desktop, shortcode, print.
+*/}}
 
-			{{/*
-				We used to preload fonts.
-				However, we would get the following warning even with cache disabled:
-				"The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+{{ range $pageBundles.Get "main" }}
+	<link rel="stylesheet"
+		{{ if $hasPrint }} media="screen"{{ end }}
+		href="{{ (index . "bundle").RelPermalink }}">
+{{ end }}
 
-				That's fair, since it's unlikely the user will download all fonts, especially when their browser caches these resources.
-			*/}}
-			{{ $preload := not (hasPrefix $url "/fonts/") }}
 
-			{{/* Preload images defined in CSS */}}
-			{{ if $preload }}
-				{{ $type := index . "type" }}
+{{ range $pageBundles.Get "tablet" }}
+	{{ $min := $.Site.Params.Style.MinTablet | default "600px" }}
+	<link rel="stylesheet"
+		media="screen and (min-width: {{ $min }})"
+		href="{{ (index . "bundle").RelPermalink }}">
+{{ end }}
 
-				<link
-					rel="preload"
-					href="{{ $url }}"
-					as="{{ $type.MainType }}"
-					{{/* the type might have a '+' in it */}}
-					{{ $type | printf "type=%q" | safeHTMLAttr }}
-					crossorigin>
-			{{ end }}
+{{ range $pageBundles.Get "desktop" }}
+	{{ $min := $.Site.Params.Style.MinDesktop | default "900px" }}
+	<link rel="stylesheet"
+		media="screen and (min-width: {{ $min }})"
+		href="{{ (index . "bundle").RelPermalink }}">
+{{ end }}
+
+{{ range $pageBundles.Get "print" }}
+	<link rel="stylesheet"
+		media="print"
+		href="{{ (index . "bundle").RelPermalink }}">
+{{ end }}
+
+<!--
+	Preload URLs to avoid chaining critical requests.
+	https://web.dev/codelab-preload-web-fonts/#preloading-web-fonts
+-->
+{{ range $pageBundles.Values }}{{ range . }}
+	{{ range index . "urls" }}
+		{{ $url := index . "url" }}
+
+		{{/*
+			We used to preload fonts.
+			However, we would get the following warning even with cache disabled:
+			"The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+
+			That's fair, since it's unlikely the user will download all fonts, especially when their browser caches these resources.
+		*/}}
+		{{ $preload := not (hasPrefix $url "/fonts/") }}
+
+		{{/* Preload images defined in CSS */}}
+		{{ if $preload }}
+			{{ $type := index . "type" }}
+
+			<link
+				rel="preload"
+				href="{{ $url }}"
+				as="{{ $type.MainType }}"
+				{{/* the type might have a '+' in it */}}
+				{{ $type | printf "type=%q" | safeHTMLAttr }}
+				crossorigin>
 		{{ end }}
 	{{ end }}
-{{ end }}
+{{ end }}{{ end }}
