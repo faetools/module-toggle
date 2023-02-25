@@ -21,7 +21,7 @@
 {{/* Collect bundles for this page */}}
 {{ $pageBundles := newScratch }}
 
-{{ range $medium := slice "main" "tablet" "desktop" "print" }}
+{{ range $medium := slice "main" "tablet" "desktop" "print" "noscript" }}
 	{{ with index $bundles $medium }}
 		{{ $pageBundles.Add $medium (slice .) }}
 	{{ end }}
@@ -38,32 +38,45 @@
 	We must load them in order: main, table, desktop, shortcode, print.
 */}}
 
-{{ range $pageBundles.Get "main" }}
+{{ range $pageBundles.Get "main" }}{{ with index . "bundle" }}
 	<link rel="stylesheet"
 		{{ if $hasPrint }} media="screen"{{ end }}
-		href="{{ (index . "bundle").RelPermalink }}">
-{{ end }}
+		href="{{ .RelPermalink }}"
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
+{{ end }}{{ end }}
 
 
-{{ range $pageBundles.Get "tablet" }}
+{{ range $pageBundles.Get "tablet" }}{{ with index . "bundle" }}
 	{{ $min := $.Site.Params.Style.MinTablet | default "600px" }}
 	<link rel="stylesheet"
 		media="screen and (min-width: {{ $min }})"
-		href="{{ (index . "bundle").RelPermalink }}">
-{{ end }}
+		href="{{ .RelPermalink }}"
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
+{{ end }}{{ end }}
 
-{{ range $pageBundles.Get "desktop" }}
+{{ range $pageBundles.Get "desktop" }}{{ with index . "bundle" }}
 	{{ $min := $.Site.Params.Style.MinDesktop | default "900px" }}
 	<link rel="stylesheet"
 		media="screen and (min-width: {{ $min }})"
-		href="{{ (index . "bundle").RelPermalink }}">
-{{ end }}
+		href="{{ .RelPermalink }}"
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
+{{ end }}{{ end }}
 
-{{ range $pageBundles.Get "print" }}
+{{ range $pageBundles.Get "print" }}{{ with index . "bundle" }}
 	<link rel="stylesheet"
 		media="print"
-		href="{{ (index . "bundle").RelPermalink }}">
-{{ end }}
+		href="{{ .RelPermalink }}"
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
+{{ end }}{{ end }}
+
+{{ range $pageBundles.Get "noscript" }}{{ with index . "bundle" }}
+	<noscript>
+		<link rel="stylesheet"
+		media="print"
+		href="{{ .RelPermalink }}"
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
+	</noscript>
+{{ end }}{{ end }}
 
 <!--
 	Preload URLs to avoid chaining critical requests.
