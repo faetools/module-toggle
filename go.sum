@@ -1,4 +1,4 @@
-github.com/faetools/module-css-bundler v0.0.0-20230225105024-c1c261c52033 h1:s1aUSU6UlV9YmMG3j0jVbud8eu1waTqweiWD/VSSoCo=
-github.com/faetools/module-css-bundler v0.0.0-20230225105024-c1c261c52033/go.mod h1:XNKyGFAYtrhXsY2jXa8rn6OWy4czdXCTL0TP+dz3qpM=
+github.com/faetools/module-css-bundler v0.0.0-20230225144820-989aba783891 h1:As/zenfh9e4bKVrNHvt+YtQqbubUg17kuzWK+/Y+u6E=
+github.com/faetools/module-css-bundler v0.0.0-20230225144820-989aba783891/go.mod h1:XNKyGFAYtrhXsY2jXa8rn6OWy4czdXCTL0TP+dz3qpM=
 github.com/faetools/module-util v0.0.0-20230107162018-428fafde2ba2 h1:exiKlhNbD58+nD67NwtfyLJvEcpW/Ugb1ylxegPY0AE=
 github.com/faetools/module-util v0.0.0-20230107162018-428fafde2ba2/go.mod h1:X5E7CRJW0m1A7eZpGhaLaxm8lekZoHZvMQDR/CrZwqI=
