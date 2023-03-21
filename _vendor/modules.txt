@@ -1,2 +1,2 @@
 # github.com/faetools/module-util v0.0.0-20230319103152-cf3b6e7e3f41
-# github.com/faetools/module-css-bundler v0.0.0-20230317161232-14c9c5cfcf7f
+# github.com/faetools/module-css-bundler v0.0.0-20230321131533-d41abf8dd3c0
