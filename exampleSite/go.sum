@@ -6,6 +6,8 @@ github.com/faetools/module-css-bundler v0.0.0-20230929213230-863263410341/go.mod
 github.com/faetools/module-css-bundler v0.0.0-20231027154931-f3641bf38408/go.mod h1:buolPLwFB7L8avr+xHuocUxYlw0LJKfLLoT+oXqrBb0=
 github.com/faetools/module-css-bundler v0.0.0-20231031001203-879352a4e6fa/go.mod h1:3Rp3P4jkeOuX7Z1wnIoSEB3ayKI0p9EuFoinKNKD3Jo=
 github.com/faetools/module-css-bundler v0.0.0-20231109191516-f0587cdbe30c/go.mod h1:buolPLwFB7L8avr+xHuocUxYlw0LJKfLLoT+oXqrBb0=
+github.com/faetools/module-css-bundler v0.0.0-20231128153613-4d2e1eef0ae6/go.mod h1:3MB1mx/3ZjWVmjUUeOL2mbSETQJxpFvcSL5cnWKjnns=
+github.com/faetools/module-helpers v0.0.0-20231128162547-f8935d8a1b78/go.mod h1:Rglf6QhripdjZifJNQKN3mufJcufJpyuCio7mGg/k3Q=
 github.com/faetools/module-util v0.0.0-20230425121001-a3521404dd32/go.mod h1:6V0H30fHTlRUCrL3GmGlUG9Yzr9d8XAtRZ1c97gpXqw=
 github.com/faetools/module-util v0.0.0-20230721102138-264889c20f76/go.mod h1:6V0H30fHTlRUCrL3GmGlUG9Yzr9d8XAtRZ1c97gpXqw=
 github.com/faetools/module-util v0.0.0-20230721110704-4da611108738/go.mod h1:6V0H30fHTlRUCrL3GmGlUG9Yzr9d8XAtRZ1c97gpXqw=
