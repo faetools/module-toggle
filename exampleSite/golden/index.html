@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<head>
+	<html lang="en">
+		<title>The Home Page | Example Toggle Site</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="preload" href="/m-toggle.min.{hash}.css" as="style"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			href="/m-toggle.min.{hash}.css"
+			integrity="{integrity}">
+		<meta name="generator" content="Hugo {version}">
+</head>
+	<header>
+			<a href="https://example.org/" class="title">Example Toggle Site</a>
+	</header>
+	<article>
+		<header><h1>The home page</h1></header>
+		<p>We are demonstrating simple text in a toggle:</p>
+<details
+>
+	<summary>My first toggle.</summary>
+	<div class="indented"><p>Writing that gets revealed.</p><p>It can be as long as you like.</p><p>Lorem ipsum.</p></div>
+</details>
+<hr>
+<details
+	 open
+>
+	<summary>My second toggle.</summary>
+	<div class="indented"><p>This toggle has a list:</p><ul>
+<li>a</li>
+<li>b</li>
+<li>c</li>
+</ul></div>
+</details>
+<hr>
+<details
+>
+	<summary>Toggle</summary>
+	<div class="indented"><details >
+	<summary>…ception!</summary>
+	<div class="indented"><p>Thanks for clicking.</p></div>
+</details></div>
+</details>
+<hr>
+<details
+>
+	<summary>This is a toggle with a shortcode.</summary>
+	<div class="indented"><p>Some text with a shortcode.</p><script>
+	var foo = 3;
+</script><div class="foo">This is my shortcode.</div></div>
+</details>
+<hr>
+<details
+>
+	<summary><h2 id="medium-toggle-heading">Medium toggle heading</h2>
+</summary>
+	<div class="indented"><p>A heading you can toggle!</p></div>
+</details>
+	</article>
+</html>
