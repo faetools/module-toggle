@@ -3,6 +3,34 @@
 
 [![Template Reference](https://img.shields.io/badge/reference-templates-blue)](docs/reference.md) ![Template Coverage](https://img.shields.io/badge/template_coverage-100%25-brightgreen)
 
+<h3 align="center">Text that opens with a click</h3>
+
+A Hugo module with a shortcode that hides text behind a line to click, for answers to questions, long lists or asides. It works without JavaScript, and what is inside can be Markdown, other shortcodes or more toggles.
+
+## Usage
+
+Import the module in the configuration of the site or module:
+
+```yaml
+module:
+  imports:
+    - path: github.com/faetools/module-toggle
+```
+
+Then put the text between the tags of `toggle`:
+
+```go-html-template
+{{< toggle summary="What does it cost?" >}}
+
+Nothing, it is **free**.
+
+{{< /toggle >}}
+```
+
+`summary` can hold Markdown, a heading too: `summary="## Prices"`. With `open=true`, the text shows from the start.
+
+Its style goes into the bundle of [module-css-bundler](https://github.com/faetools/module-css-bundler), so each page needs `{{ partial "head/css" . }}` in its head.
+
 ## Additional Information
 
 - [**Template Reference**](docs/reference.md): the partials, shortcodes and render hooks, as their contracts document them.
