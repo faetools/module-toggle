@@ -1,7 +1,7 @@
 {
 	"description": "Hugo module with a shortcode that hides text behind a line to click, with Markdown and other shortcodes inside.",
 	"coverage": 100,
-	"devtoolVersion": "v0.0.0-20261231113559-a23c580c06ed",
+	"devtoolVersion": "v0.0.0-20261231171411-6e3309401186",
 	"kind": "hugo",
 	"reviewed": "2026-12-30T19:10:52Z",
 	"tools": {
