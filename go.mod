@@ -3,6 +3,6 @@ module github.com/faetools/module-toggle
 go 1.27
 
 require (
-	github.com/faetools/module-css-bundler v0.0.0-20270101050951-20841ebc66e9 // indirect
-	github.com/faetools/module-helpers v0.0.0-20261231230133-e8ab3c5754b9 // indirect
+	github.com/faetools/module-css-bundler v0.0.0-20270101155451-071f54fc36d7 // indirect
+	github.com/faetools/module-helpers v0.0.0-20270101155437-43fe16c576d4 // indirect
 )
